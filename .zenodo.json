@@ -1,0 +1,14 @@
+{
+  "title": "Single-Exponential Algorithms for Ulam k-Median",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "An exact Ulam k-Median algorithm with running time 2^{O(d)}(1+k/d)^d times a polynomial in input length, plus a one-median subexponential obstruction under ETH. Median, not center.",
+  "creators": [
+    {
+      "name": "Wang, Yuanhongde",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "license": "mit",
+  "access_right": "open"
+}

@@ -1,0 +1,38 @@
+{
+  "status": "SOLVED",
+  "target": "Ulam Metric k-Median running-time question, Bai et al., ICALP 2026 paper 19, §5 p. 19:21",
+  "source": "https://doi.org/10.4230/LIPIcs.ICALP.2026.19",
+  "headline": "Single-exponential dependence on k+d for continuous Ulam k-Median; for k=1, single-exponential in d and no subexponential dependence on d under ETH.",
+  "theorems": [
+    "For k≥0, d>0, decision takes 2^{O(d)}(1+k/d)^d L^{O(1)} time for input length L; zero budget is polynomial.",
+    "One-median instances admit a branching plan of depth ≤2d and fanout ≤6.",
+    "Absent input types number at most d; the reduction and subset recurrence preserve multiplicities and exact k.",
+    "Unless ETH fails, no 2^{o(d)} L^{O(1)} time even for k=1 and four rows, using external IPZ and Habib reductions."
+  ],
+  "lean_files": [
+    "lean/Orders.lean",
+    "lean/Segments.lean",
+    "lean/Charge.lean",
+    "lean/Plans.lean",
+    "lean/Cohorts.lean",
+    "lean/Split.lean",
+    "lean/Absent.lean",
+    "lean/Accounting.lean",
+    "lean/Audit.lean"
+  ],
+  "verify_cmd": "sha256sum -c SHA256SUMS && (cd lean && lake exe cache get && lake build UlamMedian) && bash verification/lean.sh && bash verification/python.sh",
+  "checks": {
+    "lean": "4.33.1",
+    "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "probes": 70,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "solver_decisions": 20686,
+    "one_median_decisions": 49423,
+    "grouping_decisions": 1078272
+  },
+  "scope": "Sum of nearest Ulam distances to exactly k distinct arbitrary permutations. Not maximum-radius k-Center or FPT in d alone for unbounded k. Lean proves structural correctness and counting inequalities, not Python execution, machine time, or the external ETH implication."
+}

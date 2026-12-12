@@ -1,0 +1,71 @@
+{
+  "balance_and_boundary": true,
+  "count_checks": 930,
+  "profiles": [
+    {
+      "counts": {
+        "decisions": 5,
+        "profiles": 5,
+        "strict_noninput_multicenter": 0,
+        "tasks": 5
+      },
+      "m_cap": 5,
+      "n": 1,
+      "normalize": false,
+      "search": {}
+    },
+    {
+      "counts": {
+        "decisions": 43,
+        "profiles": 20,
+        "strict_noninput_multicenter": 0,
+        "tasks": 30
+      },
+      "m_cap": 5,
+      "n": 2,
+      "normalize": false,
+      "search": {
+        "guesses": 20
+      }
+    },
+    {
+      "counts": {
+        "decisions": 2763,
+        "profiles": 461,
+        "strict_noninput_multicenter": 0,
+        "tasks": 1260
+      },
+      "m_cap": 5,
+      "n": 3,
+      "normalize": false,
+      "search": {
+        "freezes": 200,
+        "guesses": 1990,
+        "hit_2": 40,
+        "hit_4": 917,
+        "states": 4305,
+        "transitions": 318
+      }
+    },
+    {
+      "counts": {
+        "decisions": 17875,
+        "profiles": 2925,
+        "strict_noninput_multicenter": 49,
+        "tasks": 10400
+      },
+      "m_cap": 4,
+      "n": 4,
+      "normalize": true,
+      "search": {
+        "freezes": 62168,
+        "guesses": 26906,
+        "hit_0": 10,
+        "hit_2": 17018,
+        "hit_4": 128772,
+        "states": 642560,
+        "transitions": 52313
+      }
+    }
+  ]
+}

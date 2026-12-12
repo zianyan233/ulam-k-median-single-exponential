@@ -1,0 +1,123 @@
+\documentclass[10pt]{article}
+\usepackage{amsmath,amssymb,unicode-math,lmodern}
+\usepackage[a4paper,top=24mm,bottom=23mm,left=27mm,right=27mm,headheight=13pt,headsep=7mm]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{153F5A}
+\definecolor{teal}{HTML}{13645F}
+\usepackage[unicode,colorlinks=true,urlcolor=teal,linkcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={Single-Exponential Algorithms for Ulam k-Median},pdfauthor={Yuanhongde Wang}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt plus 1pt minus 0.6pt}
+\setlength{\emergencystretch}{1.6em}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}\enspace}
+\newcommand{\head}[2]{\par\vspace{4pt}{\color{ink}\Large\bfseries #1\quad #2}\par\vspace{2pt}}
+\newcommand{\qed}{\hfill\(\square\)}
+\newcommand{\du}{d_{\mathrm U}}
+\newcommand{\lcs}{\mathrm{LCS}}
+\newcommand{\pre}{\prec}
+\makeatletter
+\def\ps@research{\def\@oddhead{\hbox to\textwidth{\small\color{ink}%
+Yuanhongde Wang\hfil Ulam k-median}}%
+\let\@evenhead\@oddhead\def\@oddfoot{\hbox to\textwidth{\small\color{teal}%
+Parameterized algorithms\enspace /\enspace Research preprint\hfil\thepage}}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\raggedbottom
+\begin{document}
+\fontsize{11pt}{14.1pt}\selectfont
+\thispagestyle{plain}
+{\small\bfseries\color{teal} RESEARCH PREPRINT \enspace / \enspace VERSION 1.0.0 \hfill 12 December 2026}\par
+\vspace{7pt}
+{\huge\color{ink}\bfseries Single-Exponential Algorithms\\[4pt]for Ulam \(k\)-Median}\par
+\vspace{5pt}
+{\large Yuanhongde Wang}\qquad
+\href{https://orcid.org/0009-0002-0915-1481}{\small ORCID 0009-0002-0915-1481}\par
+\vspace{6pt}{\color{teal}\hrule}\vspace{7pt}
+\lead{Abstract.} We decide continuous Ulam \(k\)-Median in deterministic time \(2^{O(d)}(1+k/d)^d\) times a polynomial in the input length, where \(d>0\) is the total distance budget. For one median we branch on occurrences in the input rows, freezing rare letters so that a cycle obstruction needs at most six undecided occurrences. For several medians we guess only the input types that are absent from the solution. The algorithm is single-exponential in \(k+d\), and in \(d\) alone for \(k=O(d)\). A reduction of Habib implies that even for one median and four inputs, subexponential dependence on \(d\) would refute ETH.
+
+\head{1}{The question and the result}
+For a finite alphabet \(\Sigma\) of size \(n\), identify a permutation with the strict total order in which its letters appear. For two permutations \(\pi,\sigma\), let \(\du(\pi,\sigma)\) be the minimum number of moves of a single symbol to a new position needed to change one to the other. We use the standard identity \(\du(\pi,\sigma)=n-\lcs(\pi,\sigma)\), with \(\lcs\) the length of a longest common subsequence [1, §2].
+
+Given a multiset of \(m\) input permutations \(\pi_1,\ldots,\pi_m\), and integers \(k,d\), decide whether a set \(S\) of exactly \(k\) distinct permutations satisfies
+\[
+                 \sum_{i=1}^m\min_{\sigma\in S}\du(\pi_i,\sigma)\le d.
+\]
+Each \(\sigma\) may be \emph{any} permutation, not necessarily an input. Bai, Fomin, Golovach, More and Wietheger [1, §5] ask whether their \((kd)^{O(d)}\)-time bound, up to polynomial factors, can be improved, and whether even \(k=1\) permits single- or subexponential dependence on \(d\).
+
+\lead{Theorem 1.} For \(k\ge0\) and \(d>0\) the decision problem admits a deterministic algorithm with running time \(2^{O(d)}(1+k/d)^d L^{O(1)}\), where \(L\) is the explicit input length. The cases \(d\le0\) take polynomial time. The bound is \(2^{O(k+d)}L^{O(1)}\); it does not give fixed-parameter tractability in \(d\) alone, for which [1, Theorem 5] proves \(\mathrm{W}[1]\)-hardness.
+
+We treat the sum objective only. For the separate question on maximum radius, see the preprint [4]. Section 4 gives the conditional barrier at one median.
+
+\newpage
+\head{2}{One median: six occurrences suffice}
+An occurrence is a pair \((i,x)\) of a row and a letter. For any set \(D\) of surviving occurrences let \(G(D)\) have vertex set \(\Sigma\), with arc \(x\to y\) whenever \((i,x),(i,y)\in D\) and \(x\pre_i y\) in some row \(i\). Use all ordered pairs, including nonconsecutive ones.
+
+\lead{Lemma 2.} A feasible single median exists exactly when one can delete at most \(d\) occurrences so that \(G(D)\) is acyclic.
+
+\emph{Proof.} In each row keep one longest common subsequence with the target. Every arc points forward in the target, and the number deleted equals the total distance. Conversely, a topological order contains each surviving row in order. The order includes even the letters deleted everywhere, and gives a permutation with total distance no larger than the number deleted.\qed
+
+Maintain \(F\subseteq D\), where \(F\) consists of occurrences frozen to be kept. Initially \(D\) contains every occurrence and \(F=\varnothing\). A completion is a subset of \(D\) containing \(F\), omitting at most \(d\) occurrences from the original input and satisfying Lemma 2. At each node:
+\begin{enumerate}
+\item Accept if \(G(D)\) is acyclic. Otherwise reject if the deletion budget is exhausted.
+\item If a letter now occurs in at most \(m/2\) rows and has an occurrence in \(D\mathbin{\backslash} F\), pick one such occurrence. Branch on freezing or deleting it. The denominator uses the original row count even if some rows are now empty.
+\item Otherwise, find \(U\subseteq D\mathbin{\backslash} F\) with \(|U|\le6\) and \(G(F\cup U)\) cyclic. Branch on deleting one member of \(U\), one branch per member. If \(U\) is empty reject.
+\end{enumerate}
+
+\lead{Lemma 3.} In step 3 such a set \(U\) always exists.
+
+\emph{Proof.} Call a letter active if any of its occurrences is in \(D\mathbin{\backslash} F\). Every active letter occurs in a strict majority of the rows. Thus any two distinct active letters share a row, which gives an arc in at least one direction.
+
+Take a shortest directed cycle in \(G(D)\), allowing cycles of length two. Any two nonconsecutive active letters on it would give a chord, which in either direction produces a shorter directed cycle. The cycle therefore contains at most three active letters: at most two on a cycle of length at least four. For each arc select one witnessing row. At each active letter take its copies supporting the two incident arcs, excluding copies already in \(F\). All other supporting occurrences are frozen. These at most six new occurrences retain the cycle.\qed
+
+Every completion must omit a member of \(U\), so branching is exhaustive. Witnesses can be found by a shortest-cycle search or polynomial enumeration of sets of size at most six. The six bound is sharp for the witness statement: in the surviving rows \(ab,bc,ca\) with \(F=\varnothing\), every letter has strict majority, yet any proper subset of the six occurrences breaks the cycle.
+
+\newpage
+\head{3}{Charging and clustering}
+\lead{Search depth.} Each letter ever frozen has at most half its copies surviving from its first freeze onward. Its frozen count never exceeds its deletion count. Summing gives
+\[
+                   |F|\ \le\ mn-|D|\ \le\ d .
+\]
+Every branch increments either \(|F|\) or \(mn-|D|\) by one. At depth at most \(2d\) and fanout at most six there are \(O(36^d)\) nodes. Each node takes polynomial work. This proves Theorem 1 for one cluster and recovers a witness by topological sorting.
+
+\lead{Preprocessing.} Reject negative parameters or \(k>n!\), checking the factorial with multiplication capped at \(k\). Empty input requires only those checks; nonempty input requires at least one median. At \(d=0\) compare the number of distinct inputs to \(k\). For \(d>0\) cap \(d\) by \(mn\); if the distinct inputs fit in \(k\) slots we can accept immediately.
+
+\lead{Absent types.} Write \(T\) for the set of distinct input permutations, \(t=|T|\). In any solution \(S\), each member of \(A=T\mathbin{\backslash} S\) contributes at least one unit to the cost. Hence \(t\le k+d\); reject otherwise. Guess \(A\subseteq T\) of size at most \(d\). Reserve \(C=T\mathbin{\backslash} A\) as medians, discarding guesses with \(|C|>k\). All their copies now cost zero. We can serve the remaining types using \(C\) and at most \(k-|C|\) new slots.
+
+For \(B\subseteq A\), let \(M(B)\) be the optimal one-median cost on \emph{all copies} of its input types, with \(M(\varnothing)=0\). Use the one-cluster routine at budgets up to \(d\). Values above \(d\) may be replaced by \(d+1\) throughout, since costs are nonnegative. Let \(Z_j(B)\) be the minimum cost on \(B\), with multiplicities, using \(C\) and up to \(j\) additional medians. Compute \(Z_0(B)\) by assigning each type to a nearest member of \(C\), with value infinity for nonempty \(B\) and empty \(C\). Then
+\[
+             Z_{j+1}(B)=\min_{R\subseteq B}\{M(R)+Z_j(B\mathbin{\backslash} R)\}.
+\]
+To see this, combine the choices on the right. In the other direction, break nearest ties consistently by type and take \(R\) to be those types assigned to one additional median, or empty for an unused slot. Thus the guess passes exactly when \(Z_{k-|C|}(A)\le d\). Here the guessed absences need not be enforced in the output: take the union of all selected medians and pad to \(k\) distinct permutations, possible since \(k\le n!\). This never increases any cost. Conversely, guessing the actual absences of a solution always passes.
+
+\lead{Running time.} For each guess at most \((d+1)2^{|A|}\) one-cluster decisions are needed. The table has \(3^{|A|}\) transitions per slot: each type is in \(R\), in \(B\mathbin{\backslash} R\), or outside \(B\). There are at most \(m\) slots after preprocessing. The remaining factor is the number of guesses.
+
+\newpage
+\head{4}{Counting and the lower bound}
+For \(d>0\), Vandermonde's identity and \(t\le k+d\) give
+\[
+     \sum_{i=0}^{d}\binom{t}{i}
+     \le \binom{t+d}{d}
+     \le \frac{(t+d)^d}{d!}
+     \le \left(4\,\frac{k+2d}{d}\right)^d .
+\]
+Indeed, each summand in Vandermonde has the extra factor \(\binom d{d-i}\ge1\), and \(d^d\le (2d)!/d!=d!\binom{2d}d\le4^d d!\). This completes Theorem 1. For the combined parameter, just bound the number of guesses by \(2^t\le2^{k+d}\). Reconstruction uses table backtracking and topological sorting; explicitly writing a large padded set also incurs its output cost.
+
+\lead{Theorem 4.} Unless the Exponential Time Hypothesis fails, even \(k=1\) and \(m=4\) do not permit time \(2^{o(d)} L^{O(1)}\).
+
+\emph{Proof.} We use the clause-count form of ETH [2, Corollary 2] and Habib's reduction [3]. Start with 3-SAT. Clean tautologies and repeated literals; a two-literal clause can be padded with a fresh variable in both signs, a unit with two fresh variables in all four sign combinations, requiring all resulting clauses. Handle empty clauses and trivial instances directly. We may therefore assume three distinct variables in each clause, with at most a constant factor increase.
+
+Balance positive and negative occurrence counts per variable. For each missing occurrence on the deficient literal side \(\ell\), use four private fresh variables and add
+\[
+(\ell\lor a\lor b),\qquad(\neg a\lor c\lor e),\qquad(\neg b\lor\neg c\lor\neg e).
+\]
+These clauses are satisfied regardless of \(\ell\) by setting \(a,c\) true and \(b,e\) false, and every fresh variable is balanced. The number of gadgets is at most the literal count after clause padding. Let \(h\) be the final number of clauses and \(s=3h\). Then \(s\) is even. Habib [3, §3, Proposition 3.6] produces four permutations of length \(s+(2s+1)=9h+1\), with a feasible median at budget \(5s/2-h=13h/2\) exactly in the satisfiable case. Both \(h\) and \(d\) are at most linear in the starting clause count.\qed
+
+\lead{Verification scope.} Lean 4 checks Lemma 2 in order form, Lemma 3 by compressing paths through inactive letters, the bounded search relation, the median-set reduction, the subset recurrence and the integer counting bounds. Algorithm implementation and runtime interpretation are paper arguments. Theorem 4 uses external results, not additional Lean assumptions. Exact finite tests check implementations, not asymptotic claims. AI tools assisted substantially with mathematical exploration, drafting, formalization and checks. This is a preprint, not a claim of peer review or priority.
+
+{\small
+[1] T. Bai, F. V. Fomin, P. A. Golovach, Y. H. More, S. Wietheger. \emph{Clustering Permutations Under the Ulam Metric: A Parameterized Complexity Study.} ICALP 2026, 19:1--23.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2026.19}{doi:10.4230/LIPIcs.ICALP.2026.19}.\par
+[2] R. Impagliazzo, R. Paturi, F. Zane. \emph{Which Problems Have Strongly Exponential Complexity?} JCSS 63 (2001), 512--530. \href{https://doi.org/10.1006/jcss.2001.1774}{doi:10.1006/jcss.2001.1774}.\par
+[3] M. Habib. \emph{Ulam Median is NP-hard for Four Permutations.} \href{https://arxiv.org/abs/2608.05544v2}{arXiv:2608.05544v2}, 2026.\par
+[4] M. Kripner, V. Rozhoň, R. Šámal, M. Šindelář, A. Zámečník. \emph{Ulam Metric \(k\)-Center in Parameterized Linear Time.} \href{https://hexagonmath.org/2611.00055v1}{Hexagon 2611.00055v1}, 2026.\par}
+\end{document}
