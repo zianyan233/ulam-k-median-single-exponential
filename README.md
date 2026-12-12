@@ -1,5 +1,7 @@
 # Single-Exponential Algorithms for Ulam k-Median
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25135874.svg)](https://doi.org/10.5281/zenodo.25135874)
+
 **Yuanhongde Wang** · December 2026 · [Preprint (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Reference solver](verification/median.py) · [Lean declarations](lean/Audit.lean)
 
 The input is a multiset of permutations on one alphabet. Choose exactly $k$ **distinct** permutations, not necessarily input rows. Minimize the **sum** of the Ulam distances from the rows to their nearest centers, counting all repeated rows. The decision budget is $d$ and the input length is $L$.
